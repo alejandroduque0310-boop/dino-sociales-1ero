@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dino-Blox: Misión Sociales</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js para efectos de sonido estilo Roblox -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Fredoka (divertida y muy legible para niños de 7 años) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos personalizados con temática Roblox + Dinosaurios */
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 45%, #4ade80 45%, #22c55e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Fondo con patrón de bloques estilo Roblox (studs) */
+        .roblox-studs {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.25) 18%, transparent 20%),
+                              radial-gradient(rgba(0, 0, 0, 0.08) 18%, transparent 20%);
+            background-position: 0 0, 2px 2px;
+            background-size: 28px 28px;
+        }
+
+        /* Botones 3D gruesos estilo Roblox */
+        .blox-btn {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            border-width: 3px;
+            border-style: solid;
+        }
+        .blox-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.35) !important;
+        }
+
+        .blox-green {
+            background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+            border-color: #15803d;
+            box-shadow: 0 6px 0 0 #14532d;
+            color: white;
+        }
+        .blox-blue {
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+            border-color: #1d4ed8;
+            box-shadow: 0 6px 0 0 #1e3a8a;
+            color: white;
+        }
+        .blox-yellow {
+            background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+            border-color: #ca8a04;
+            box-shadow: 0 6px 0 0 #854d0e;
+            color: #422006;
+        }
+        .blox-orange {
+            background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
+            border-color: #c2410c;
+            box-shadow: 0 6px 0 0 #7c2d12;
+            color: white;
+        }
+        .blox-purple {
+            background: linear-gradient(180deg, #a855f7 0%, #9333ea 100%);
+            border-color: #7e22ce;
+            box-shadow: 0 6px 0 0 #581c87;
+            color: white;
+        }
+        .blox-red {
+            background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+            border-color: #b91c1c;
+            box-shadow: 0 6px 0 0 #7f1d1d;
+            color: white;
+        }
+        .blox-white {
+            background: #ffffff;
+            border-color: #cbd5e1;
+            box-shadow: 0 5px 0 0 #94a3b8;
+            color: #1e293b;
+        }
+
+        /* Tarjeta principal estilo panel de juego */
+        .blox-card {
+            background: #ffffff;
+            border: 4px solid #1e293b;
+            box-shadow: 0 10px 0 0 rgba(15, 23, 42, 0.25);
+        }
+
+        /* Animaciones divertidas */
+        @keyframes bounceDino {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .animate-dino {
+            animation: bounceDino 2.2s infinite ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Estilo para espacios en blanco en "Completa las oraciones" */
+        .blank-slot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 120px;
+            min-height: 40px;
+            padding: 2px 12px;
+            margin: 0 4px;
+            border-bottom: 4px dashed #3b82f6;
+            background-color: #eff6ff;
+            border-radius: 10px;
+            font-weight: 700;
+            color: #1d4ed8;
+            cursor: pointer;
+            transition: all 0.2s;
+            vertical-align: middle;
+        }
+        .blank-slot.active-slot {
+            background-color: #fef08a;
+            border-color: #eab308;
+            box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.5);
+            transform: scale(1.05);
+        }
+        .blank-slot.filled-correct {
+            background-color: #dcfce7;
+            border-color: #16a34a;
+            color: #15803d;
+            border-style: solid;
+        }
+        .blank-slot.filled-wrong {
+            background-color: #fee2e2;
+            border-color: #dc2626;
+            color: #b91c1c;
+            border-style: solid;
+        }
+
+        /* Confetti particles */
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            z-index: 100;
+            pointer-events: none;
+            animation: fallConfetti 2.2s linear forwards;
+        }
+        @keyframes fallConfetti {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="roblox-studs text-slate-800 flex flex-col items-center p-3 sm:p-5">
+
+    <!-- BARRA SUPERIOR HUD (Estilo Roblox) -->
+    <header class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 mb-4 bg-slate-900/90 text-white px-4 py-2.5 rounded-2xl border-4 border-slate-700 shadow-lg">
+        <div class="flex items-center gap-3">
+            <!-- Avatar Dino-Blox activo -->
+            <div id="hud-dino-avatar" class="w-11 h-11 bg-sky-400 rounded-xl border-2 border-white flex items-center justify-center overflow-hidden shadow-inner cursor-pointer" onclick="openDinoCollection()" title="Ver mis Dinosaurios">
+                <!-- SVG insertado por JS -->
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold leading-tight tracking-wide text-yellow-300">DINO-BLOX</h1>
+                <p class="text-xs text-sky-200 font-medium">Misión Sociales • Alejandro</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Contador de Dino-Coins (Estilo Robux) -->
+            <div class="flex items-center gap-1.5 bg-slate-800 px-3 py-1.5 rounded-xl border-2 border-yellow-400" title="Dino-Coins ganadas">
+                <svg class="w-5 h-5 text-yellow-400" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#ca8a04" stroke-width="2"/>
+                    <rect x="9" y="9" width="6" height="6" fill="#fef08a" rx="1"/>
+                </svg>
+                <span id="coin-count" class="font-bold text-yellow-300 text-base sm:text-lg">0</span>
+            </div>
+
+            <!-- Botón de Colección de Dinos -->
+            <button onclick="openDinoCollection()" class="blox-btn blox-purple px-3 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1">
+                <span>🦖</span>
+                <span class="hidden sm:inline">Mis Dinos</span>
+                <span id="dino-unlocked-badge" class="bg-white/20 px-1.5 rounded-md text-xs">1/5</span>
+            </button>
+
+            <!-- Botón de Sonido -->
+            <button id="sound-toggle-btn" onclick="toggleSound()" class="blox-btn blox-white px-2.5 py-1.5 rounded-xl text-lg" title="Activar o silenciar sonido">
+                🔊
+            </button>
+
+            <!-- Botón de Inicio -->
+            <button id="home-btn" onclick="goHome()" class="hidden blox-btn blox-yellow px-3 py-1.5 rounded-xl text-sm font-bold">
+                🏠 Mapa
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL DEL JUEGO -->
+    <main id="game-container" class="w-full max-w-4xl flex-1 flex flex-col items-center justify-start">
+        <!-- Las pantallas (Inicio, Mundos, Examen Final) se renderizan aquí dinámicamente -->
+    </main>
+
+    <!-- MODAL DE COLECCIÓN DE DINOSAURIOS (TIENDA ROBLOX) -->
+    <div id="dino-modal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="blox-card rounded-3xl w-full max-w-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto pop-in">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-purple-700">🦖 Tienda Dino-Blox</h2>
+                    <p class="text-sm text-slate-600">¡Gana Dino-Coins practicando y desbloquea tus dinosaurios!</p>
+                </div>
+                <button onclick="closeDinoCollection()" class="blox-btn blox-red px-3 py-1 rounded-xl font-bold text-lg">✕</button>
+            </div>
+            <div id="dino-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <!-- Generado por JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE GUÍA RÁPIDA DE REPASO (CHULETA AMIGABLE) -->
+    <div id="study-modal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="blox-card rounded-3xl w-full max-w-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto pop-in">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-2xl font-bold text-sky-700">📖 Súper Resumen para el Examen</h2>
+                <button onclick="closeStudyGuide()" class="blox-btn blox-red px-3 py-1 rounded-xl font-bold text-lg">✕</button>
+            </div>
+            <div class="space-y-3 text-sm sm:text-base">
+                <div class="bg-yellow-50 border-2 border-yellow-400 rounded-2xl p-3">
+                    <h3 class="font-bold text-yellow-800 text-lg">🇨🇴 Fiestas Patrias</h3>
+                    <ul class="list-disc pl-5 mt-1 space-y-1 text-slate-700">
+                        <li><strong>20 de julio (1810):</strong> <strong>Grito de Independencia</strong>. En Santafé de Bogotá se rebelaron contra los españoles. Inició la independencia. Se iza la bandera y hay desfile militar.</li>
+                        <li><strong>7 de agosto (1819):</strong> <strong>Batalla de Boyacá</strong> (en el Puente de Boyacá). Victoria patriota que dio la <strong>Independencia definitiva</strong> a Colombia.</li>
+                    </ul>
+                </div>
+                <div class="bg-blue-50 border-2 border-blue-400 rounded-2xl p-3">
+                    <h3 class="font-bold text-blue-800 text-lg">📘 Tu Deber con el País</h3>
+                    <ul class="list-disc pl-5 mt-1 space-y-1 text-slate-700">
+                        <li>Los derechos y deberes están en la <strong>Constitución Política de Colombia</strong> (escrita en <strong>1991</strong>).</li>
+                        <li>Cumplir deberes ayuda a una <strong>buena convivencia</strong>: respetar personas, respetar símbolos patrios, valorar cultura (música y danzas), cuidar el planeta (agua, aire, plantas, animales) y votar al ser adultos.</li>
+                    </ul>
+                </div>
+                <div class="bg-green-50 border-2 border-green-400 rounded-2xl p-3">
+                    <h3 class="font-bold text-green-800 text-lg">🛡️ ¡Ellos ayudan a cuidarnos!</h3>
+                    <ul class="list-disc pl-5 mt-1 space-y-1 text-slate-700">
+                        <li><strong>Fuerzas Militares (Armada, Ejército, Fuerza Aérea):</strong> Vigilan fronteras y seguridad. Uniforme <strong>verde</strong>, <strong>sí usan armas</strong>.</li>
+                        <li><strong>Policía Nacional:</strong> Convivencia en ciudades/pueblos, combaten delincuencia y ayudan en las vías. Uniforme <strong>verde</strong>, <strong>sí usan armas</strong>.</li>
+                        <li><strong>Defensa Civil:</strong> Rescatan personas en <strong>desastres naturales</strong> (inundaciones, derrumbes, terremotos). Uniforme <strong>naranja</strong>, <strong>NO usan armas</strong>.</li>
+                        <li><strong>Bomberos:</strong> Atienden <strong>incendios, fugas de gas y accidentes de tránsito</strong>. Trajes especiales, cascos y camiones <strong>rojos</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-4 text-center">
+                <button onclick="closeStudyGuide()" class="blox-btn blox-green px-6 py-2.5 rounded-2xl font-bold text-lg">¡Entendido, a jugar!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN (Sin usar alert()) -->
+    <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl border-4 border-yellow-400 shadow-2xl font-bold text-center text-base sm:text-lg pop-in">
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. DATOS Y BANCO DE PREGUNTAS (Alineado 100% a las guías y a la profesora)
+           ========================================================================= */
+
+        // Dinosaurios estilo bloques Roblox (SVGs inline)
+        const DINOS = [
+            {
+                id: 'trex',
+                name: 'Rex-Blox',
+                cost: 0,
+                color: '#22c55e',
+                desc: '¡Tu primer amigo jurásico!',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+                    <rect x="24" y="8" width="28" height="20" rx="4" fill="#22c55e" stroke="#14532d" stroke-width="3"/>
+                    <rect x="42" y="13" width="5" height="5" fill="#fff"/>
+                    <rect x="44" y="15" width="2.5" height="2.5" fill="#000"/>
+                    <rect x="34" y="22" width="18" height="4" fill="#fff"/>
+                    <rect x="16" y="28" width="24" height="20" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="3"/>
+                    <rect x="6" y="34" width="12" height="10" rx="2" fill="#22c55e" stroke="#14532d" stroke-width="3"/>
+                    <rect x="38" y="32" width="8" height="6" rx="2" fill="#4ade80" stroke="#14532d" stroke-width="2"/>
+                    <rect x="18" y="48" width="8" height="10" rx="2" fill="#15803d" stroke="#14532d" stroke-width="3"/>
+                    <rect x="30" y="48" width="8" height="10" rx="2" fill="#15803d" stroke="#14532d" stroke-width="3"/>
+                </svg>`
+            },
+            {
+                id: 'tricera',
+                name: 'Tricera-Cubo',
+                cost: 60,
+                color: '#3b82f6',
+                desc: '¡Súper fuerte con 3 cuernos!',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+                    <rect x="28" y="10" width="18" height="24" rx="4" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>
+                    <rect x="38" y="16" width="18" height="16" rx="3" fill="#3b82f6" stroke="#1e3a8a" stroke-width="3"/>
+                    <polygon points="54,18 62,14 54,22" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                    <polygon points="46,16 54,10 48,20" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                    <rect x="46" y="21" width="4" height="4" fill="#fff"/>
+                    <rect x="48" y="22" width="2" height="2" fill="#000"/>
+                    <rect x="10" y="26" width="28" height="20" rx="4" fill="#3b82f6" stroke="#1e3a8a" stroke-width="3"/>
+                    <rect x="12" y="46" width="8" height="10" rx="2" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="3"/>
+                    <rect x="28" y="46" width="8" height="10" rx="2" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="3"/>
+                </svg>`
+            },
+            {
+                id: 'stego',
+                name: 'Stego-Blox',
+                cost: 120,
+                color: '#f97316',
+                desc: '¡Con placas de energía!',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+                    <polygon points="18,26 23,14 28,26" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                    <polygon points="28,24 34,11 40,24" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                    <polygon points="38,26 43,16 48,26" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                    <rect x="16" y="26" width="32" height="18" rx="4" fill="#f97316" stroke="#9a3412" stroke-width="3"/>
+                    <rect x="46" y="30" width="12" height="11" rx="3" fill="#fb923c" stroke="#9a3412" stroke-width="3"/>
+                    <rect x="52" y="33" width="3" height="3" fill="#000"/>
+                    <rect x="6" y="34" width="12" height="7" rx="2" fill="#ea580c" stroke="#9a3412" stroke-width="3"/>
+                    <rect x="18" y="44" width="8" height="12" rx="2" fill="#ea580c" stroke="#9a3412" stroke-width="3"/>
+                    <rect x="36" y="44" width="8" height="12" rx="2" fill="#ea580c" stroke="#9a3412" stroke-width="3"/>
+                </svg>`
+            },
+            {
+                id: 'raptor',
+                name: 'Raptor-Pro',
+                cost: 180,
+                color: '#a855f7',
+                desc: '¡El más veloz del Obby!',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+                    <rect x="30" y="10" width="24" height="15" rx="3" fill="#a855f7" stroke="#581c87" stroke-width="3"/>
+                    <rect x="44" y="13" width="5" height="5" fill="#fef08a"/>
+                    <rect x="46" y="14" width="2.5" height="2.5" fill="#000"/>
+                    <rect x="20" y="25" width="22" height="18" rx="3" fill="#9333ea" stroke="#581c87" stroke-width="3"/>
+                    <rect x="4" y="28" width="18" height="8" rx="2" fill="#a855f7" stroke="#581c87" stroke-width="3"/>
+                    <rect x="40" y="29" width="10" height="5" rx="2" fill="#c084fc" stroke="#581c87" stroke-width="2"/>
+                    <rect x="22" y="43" width="7" height="14" rx="2" fill="#7e22ce" stroke="#581c87" stroke-width="3"/>
+                    <rect x="33" y="43" width="7" height="14" rx="2" fill="#7e22ce" stroke="#581c87" stroke-width="3"/>
+                </svg>`
+            },
+            {
+                id: 'goldrex',
+                name: 'Mega-Rex Dorado',
+                cost: 260,
+                color: '#eab308',
+                desc: '¡Leyenda de Sociales!',
+                svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+                    <polygon points="28,8 33,2 38,8 43,2 48,8" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                    <rect x="24" y="8" width="28" height="20" rx="4" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
+                    <rect x="42" y="13" width="5" height="5" fill="#fff"/>
+                    <rect x="44" y="15" width="2.5" height="2.5" fill="#000"/>
+                    <rect x="34" y="22" width="18" height="4" fill="#fff"/>
+                    <rect x="16" y="28" width="24" height="20" rx="3" fill="#eab308" stroke="#854d0e" stroke-width="3"/>
+                    <rect x="6" y="34" width="12" height="10" rx="2" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
+                    <rect x="18" y="48" width="8" height="10" rx="2" fill="#ca8a04" stroke="#854d0e" stroke-width="3"/>
+                    <rect x="30" y="48" width="8" height="10" rx="2" fill="#ca8a04" stroke="#854d0e" stroke-width="3"/>
+                </svg>`
+            }
+        ];
+
+        // MUNDO 1: SELECCIÓN MÚLTIPLE (A, B, C) - Igual al Punto 1 del examen de la profesora
+        const MULTIPLE_CHOICE_QUESTIONS = [
+            {
+                q: "¿Qué celebramos los colombianos el 20 de julio?",
+                options: [
+                    "A. El Grito de Independencia",
+                    "B. El Día de los Bomberos",
+                    "C. La Constitución de 1991"
+                ],
+                correct: 0,
+                feedback: "¡Exacto! El 20 de julio de 1810 ocurrió el Grito de Independencia en Santafé de Bogotá."
+            },
+            {
+                q: "¿Qué batalla celebramos el 7 de agosto de 1819?",
+                options: [
+                    "A. La Batalla del Parque",
+                    "B. La Batalla de Boyacá",
+                    "C. El Desfile Escolar"
+                ],
+                correct: 1,
+                feedback: "¡Súper! La Batalla de Boyacá nos dio la Independencia definitiva a Colombia."
+            },
+            {
+                q: "¿Cómo se llama el libro donde están nuestros derechos y deberes?",
+                options: [
+                    "A. El Diccionario de Dinosaurios",
+                    "B. La Constitución Política de Colombia",
+                    "C. El Libro de las Fiestas"
+                ],
+                correct: 1,
+                feedback: "¡Muy bien! La Constitución Política de Colombia fue escrita en 1991."
+            },
+            {
+                q: "¿En qué año fue escrita la Constitución Política de Colombia?",
+                options: [
+                    "A. En 1810",
+                    "B. En 1819",
+                    "C. En 1991"
+                ],
+                correct: 2,
+                feedback: "¡Genial! La Constitución Política de Colombia se escribió en 1991."
+            },
+            {
+                q: "¿Qué lugar podemos visitar para recordar la Batalla del 7 de agosto?",
+                options: [
+                    "A. El Puente de Boyacá",
+                    "B. La estación de bomberos",
+                    "C. El estadio de fútbol"
+                ],
+                correct: 0,
+                feedback: "¡Correcto! En el Puente de Boyacá se llevó a cabo la Batalla de Boyacá."
+            },
+            {
+                q: "¿Qué grupo rescata a las personas en desastres naturales como terremotos e inundaciones?",
+                options: [
+                    "A. La Policía Nacional",
+                    "B. La Defensa Civil",
+                    "C. La Fuerza Aérea"
+                ],
+                correct: 1,
+                feedback: "¡Excelente! La Defensa Civil viste de naranja, no usa armas y rescata en desastres naturales."
+            },
+            {
+                q: "¿Quiénes se encargan de vigilar las fronteras del país y están formados por el Ejército, la Armada y la Fuerza Aérea?",
+                options: [
+                    "A. Los Bomberos",
+                    "B. La Defensa Civil",
+                    "C. Las Fuerzas Militares"
+                ],
+                correct: 2,
+                feedback: "¡Boom! Las Fuerzas Militares (Ejército, Armada y Fuerza Aérea) vigilan las fronteras."
+            },
+            {
+                q: "¿Cuál de estos es un deber de los colombianos?",
+                options: [
+                    "A. Cuidar el agua, el aire, las plantas y los animales",
+                    "B. Botar basura en la calle",
+                    "C. No respetar a los demás"
+                ],
+                correct: 0,
+                feedback: "¡Súper bien! Cuidar nuestro planeta es un gran deber de todos los colombianos."
+            },
+            {
+                q: "¿Quiénes ayudan en incendios, fugas de gas y accidentes de tránsito?",
+                options: [
+                    "A. Los bomberos",
+                    "B. La Armada",
+                    "C. Los futbolistas"
+                ],
+                correct: 0,
+                feedback: "¡Sí! Los bomberos usan trajes especiales, cascos y grandes carros rojos."
+            },
+            {
+                q: "¿Qué grupo mantiene la convivencia en las ciudades y colabora con la movilidad en las vías?",
+                options: [
+                    "A. Los bomberos",
+                    "B. La Policía Nacional",
+                    "C. La Defensa Civil"
+                ],
+                correct: 1,
+                feedback: "¡Acertaste! La Policía Nacional combate la delincuencia y ayuda en la convivencia y las vías."
+            }
+        ];
+
+        // MUNDO 2: COMPLETA LAS ORACIONES CON LAS PALABRAS DEL RECUADRO - Igual al Punto 2 de la profesora
+        const FILL_BLANK_SETS = [
+            {
+                title: "Reto 1: Fiestas Patrias",
+                wordBank: ["20 de julio", "7 de agosto", "Puente de Boyacá"],
+                sentences: [
+                    { before: "El ", answer: "20 de julio", after: " celebramos el Grito de Independencia y hacemos desfiles militares." },
+                    { before: "El ", answer: "7 de agosto", after: " celebramos la Batalla de Boyacá, que dio la independencia definitiva." },
+                    { before: "Podemos visitar el ", answer: "Puente de Boyacá", after: " para recordar dónde fue la gran batalla." }
+                ]
+            },
+            {
+                title: "Reto 2: Nuestros Deberes",
+                wordBank: ["Constitución Política", "1991", "convivencia"],
+                sentences: [
+                    { before: "Los derechos y deberes están escritos en la ", answer: "Constitución Política", after: " de Colombia." },
+                    { before: "Ese libro tan importante fue escrito en el año ", answer: "1991", after: "." },
+                    { before: "Cuando cumplimos nuestros deberes ayudamos a tener una buena ", answer: "convivencia", after: "." }
+                ]
+            },
+            {
+                title: "Reto 3: ¡Ellos nos cuidan!",
+                wordBank: ["Defensa Civil", "bomberos", "Fuerzas Militares"],
+                sentences: [
+                    { before: "Los ", answer: "bomberos", after: " apagan incendios y se movilizan en grandes vehículos rojos." },
+                    { before: "La ", answer: "Defensa Civil", after: " viste de naranja y rescata personas en terremotos e inundaciones." },
+                    { before: "Las ", answer: "Fuerzas Militares", after: " vigilan las fronteras y usan uniformes de color verde." }
+                ]
+            }
+        ];
+
+        // MUNDO 3: UNE CADA DESCRIPCIÓN CON SU NOMBRE - Igual al Punto 3 de la profesora
+        const MATCHING_SETS = [
+            {
+                title: "Nivel 1: Une cada héroe con lo que hace",
+                pairs: [
+                    { id: "m1", left: "Vigilan las fronteras (Ejército, Armada y Fuerza Aérea).", right: "Fuerzas Militares" },
+                    { id: "m2", left: "Combaten la delincuencia y ayudan con la movilidad en las vías.", right: "Policía Nacional" },
+                    { id: "m3", left: "Rescatan personas en desastres naturales. Visten de naranja.", right: "Defensa Civil" },
+                    { id: "m4", left: "Atienden incendios y fugas de gas. Usan camiones rojos.", right: "Los Bomberos" }
+                ]
+            },
+            {
+                title: "Nivel 2: Une cada fecha o libro con su significado",
+                pairs: [
+                    { id: "h1", left: "Grito de Independencia en 1810 en Santafé de Bogotá.", right: "20 de julio" },
+                    { id: "h2", left: "Victoria en la Batalla de Boyacá en 1819.", right: "7 de agosto" },
+                    { id: "h3", left: "Libro de 1991 con nuestros derechos y deberes.", right: "Constitución Política" },
+                    { id: "h4", left: "Celebraciones en honor a hechos importantes del país.", right: "Fiestas Patrias" }
+                ]
+            }
+        ];
+
+        // MUNDO 4: COLORES, UNIFORMES Y DEBERES EN ACCIÓN (Inspirado en Puntos 4 y 5 de la profesora)
+        const ACTION_COLOR_QUESTIONS = [
+            {
+                type: "color",
+                q: "¡Alerta de terremoto! Llega la Defensa Civil a rescatar personas. ¿De qué color es su uniforme y usan armas?",
+                visual: "🌋🚨",
+                options: [
+                    { label: "Color NARANJA y NO usan armas", colorClass: "bg-orange-500 text-white border-orange-700", correct: true },
+                    { label: "Color VERDE y SÍ usan armas", colorClass: "bg-green-600 text-white border-green-800", correct: false },
+                    { label: "Vehículo ROJO para incendios", colorClass: "bg-red-600 text-white border-red-800", correct: false }
+                ],
+                feedback: "¡Correcto! La Defensa Civil viste de color NARANJA y NO usa armas."
+            },
+            {
+                type: "color",
+                q: "¡Hay un incendio y una fuga de gas! ¿De qué color son los grandes vehículos de los Bomberos?",
+                visual: "🔥🚒",
+                options: [
+                    { label: "Vehículos de color AZUL", colorClass: "bg-blue-600 text-white border-blue-800", correct: false },
+                    { label: "Vehículos de color ROJO", colorClass: "bg-red-600 text-white border-red-800", correct: true },
+                    { label: "Uniformes de color NARANJA", colorClass: "bg-orange-500 text-white border-orange-700", correct: false }
+                ],
+                feedback: "¡Muy bien! Los bomberos usan trajes especiales, cascos y vehículos grandes de color ROJO."
+            },
+            {
+                type: "color",
+                q: "¿De qué color es el uniforme de la Policía Nacional y de las Fuerzas Militares?",
+                visual: "🛡️🇨🇴",
+                options: [
+                    { label: "Color VERDE (y pueden usar armas)", colorClass: "bg-green-600 text-white border-green-800", correct: true },
+                    { label: "Color NARANJA (y no usan armas)", colorClass: "bg-orange-500 text-white border-orange-700", correct: false },
+                    { label: "Color AMARILLO brillante", colorClass: "bg-yellow-400 text-slate-900 border-yellow-600", correct: false }
+                ],
+                feedback: "¡Acertaste! Tanto la Policía Nacional como las Fuerzas Militares visten de VERDE y pueden usar armas."
+            },
+            {
+                type: "action",
+                q: "Un niño nuevo de otra ciudad llega a tu colegio. Según tus deberes con Colombia, ¿qué debes hacer?",
+                visual: "🤝🏫",
+                options: [
+                    { label: "Respetarlo y tratarlo bien, sin importar dónde nació", colorClass: "blox-white hover:bg-orange-50", correct: true },
+                    { label: "No jugar con él porque es de otra ciudad", colorClass: "blox-white hover:bg-orange-50", correct: false },
+                    { label: "Burlarse de su acento", colorClass: "blox-white hover:bg-orange-50", correct: false }
+                ],
+                feedback: "¡Bravo! Un gran deber es respetar a todas las personas sin importar quiénes son ni dónde nacieron."
+            },
+            {
+                type: "action",
+                q: "En el colegio hacen una presentación de música y danzas típicas de Colombia. ¿Qué deber estás cumpliendo al disfrutarla?",
+                visual: "💃🥁",
+                options: [
+                    { label: "Votar para elegir al presidente", colorClass: "blox-white hover:bg-orange-50", correct: false },
+                    { label: "Valorar nuestra cultura y tradiciones", colorClass: "blox-white hover:bg-orange-50", correct: true },
+                    { label: "Apagar incendios en la ciudad", colorClass: "blox-white hover:bg-orange-50", correct: false }
+                ],
+                feedback: "¡Genial! Valorar la música y las danzas es valorar nuestra cultura y tradiciones."
+            },
+            {
+                type: "action",
+                q: "Cuando seas adulto, ¿cómo puedes cumplir tu deber de participar en las decisiones del país?",
+                visual: "🗳️🇨🇴",
+                options: [
+                    { label: "Votando para elegir al presidente", colorClass: "blox-white hover:bg-orange-50", correct: true },
+                    { label: "Quedándome en casa sin participar", colorClass: "blox-white hover:bg-orange-50", correct: false },
+                    { label: "No cuidando las plantas ni los animales", colorClass: "blox-white hover:bg-orange-50", correct: false }
+                ],
+                feedback: "¡Súper! Participar en la comunidad y votar al ser adultos es un deber muy importante."
+            }
+        ];
+
+        /* =========================================================================
+           2. ESTADO DEL JUEGO Y PERSISTENCIA LOCAL
+           ========================================================================= */
+        let state = {
+            coins: 0,
+            unlockedDinos: ['trex'],
+            activeDino: 'trex',
+            completedWorlds: [],
+            soundOn: true
+        };
+
+        // Cargar progreso guardado si existe
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('dinoBloxSociales_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.warn("No se pudo cargar progreso guardado:", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('dinoBloxSociales_v1', JSON.stringify(state));
+            } catch (e) {
+                console.warn("No se pudo guardar progreso:", e);
+            }
+        }
+
+        /* =========================================================================
+           3. SONIDOS (Tone.js) Y LECTURA EN VOZ ALTA (Web Speech API)
+           ========================================================================= */
+        let synth = null;
+
+        function initAudio() {
+            try {
+                if (!synth && window.Tone) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.02, decay: 0.15, sustain: 0.1, release: 0.3 }
+                    }).toDestination();
+                }
+                if (window.Tone && Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+            } catch (e) {
+                console.warn("Audio no disponible:", e);
+            }
+        }
+
+        function playSound(type) {
+            if (!state.soundOn) return;
+            initAudio();
+            if (!synth) return;
+            try {
+                const now = Tone.now();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                } else if (type === 'correct') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.09);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.18);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("E3", "8n", now);
+                    synth.triggerAttackRelease("C3", "8n", now + 0.12);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.3);
+                } else if (type === 'coin') {
+                    synth.triggerAttackRelease("B5", "32n", now);
+                    synth.triggerAttackRelease("E6", "16n", now + 0.07);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundOn = !state.soundOn;
+            document.getElementById('sound-toggle-btn').textContent = state.soundOn ? '🔊' : '🔇';
+            if (state.soundOn) playSound('click');
+            saveState();
+        }
+
+        // Leer texto en voz alta en español (¡Súper útil para un niño de 7 años!)
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const cleanText = text.replace(/^[A-C]\.\s*/, '');
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'es-CO';
+                utterance.rate = 0.95;
+                utterance.pitch = 1.05;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {}
+        }
+
+        /* =========================================================================
+           4. UTILIDADES DE INTERFAZ (HUD, Confetti, Toasts, Modales)
+           ========================================================================= */
+        function updateHUD() {
+            document.getElementById('coin-count').textContent = state.coins;
+            document.getElementById('dino-unlocked-badge').textContent = `${state.unlockedDinos.length}/${DINOS.length}`;
+            document.getElementById('sound-toggle-btn').textContent = state.soundOn ? '🔊' : '🔇';
+
+            const dinoObj = DINOS.find(d => d.id === state.activeDino) || DINOS[0];
+            document.getElementById('hud-dino-avatar').innerHTML = dinoObj.svg;
+        }
+
+        function addCoins(amount) {
+            state.coins += amount;
+            playSound('coin');
+            updateHUD();
+            saveState();
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 2600);
+        }
+
+        function launchConfetti() {
+            const colors = ['#facc15', '#3b82f6', '#ef4444', '#22c55e', '#a855f7', '#fb923c'];
+            for (let i = 0; i < 36; i++) {
+                const div = document.createElement('div');
+                div.className = 'confetti';
+                div.style.left = Math.random() * 100 + 'vw';
+                div.style.top = '-15px';
+                div.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                div.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                div.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 3100);
+            }
+        }
+
+        function openDinoCollection() {
+            playSound('click');
+            const grid = document.getElementById('dino-grid');
+            grid.innerHTML = DINOS.map(dino => {
+                const unlocked = state.unlockedDinos.includes(dino.id);
+                const active = state.activeDino === dino.id;
+                return `
+                    <div class="rounded-2xl p-3 border-4 flex flex-col items-center text-center transition ${active ? 'border-yellow-400 bg-yellow-50' : unlocked ? 'border-green-400 bg-green-50' : 'border-slate-300 bg-slate-100'}">
+                        <div class="w-20 h-20 mb-2 ${unlocked ? '' : 'opacity-40 grayscale'}">
+                            ${dino.svg}
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-base">${dino.name}</h3>
+                        <p class="text-xs text-slate-500 mb-2">${dino.desc}</p>
+                        ${
+                            active
+                            ? `<span class="bg-yellow-400 text-yellow-950 font-bold px-3 py-1 rounded-xl text-xs">⭐ EN USO</span>`
+                            : unlocked
+                            ? `<button onclick="selectDino('${dino.id}')" class="blox-btn blox-green px-3 py-1 rounded-xl text-xs font-bold w-full">Usar</button>`
+                            : `<button onclick="buyDino('${dino.id}')" class="blox-btn blox-yellow px-3 py-1 rounded-xl text-xs font-bold w-full">🔒 ${dino.cost} Coins</button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('dino-modal').classList.remove('hidden');
+        }
+
+        function closeDinoCollection() {
+            playSound('click');
+            document.getElementById('dino-modal').classList.add('hidden');
+        }
+
+        function selectDino(id) {
+            state.activeDino = id;
+            playSound('correct');
+            saveState();
+            updateHUD();
+            openDinoCollection();
+            if (currentScreen === 'home') renderHome();
+        }
+
+        function buyDino(id) {
+            const dino = DINOS.find(d => d.id === id);
+            if (!dino) return;
+            if (state.coins >= dino.cost) {
+                state.coins -= dino.cost;
+                state.unlockedDinos.push(id);
+                state.activeDino = id;
+                playSound('win');
+                launchConfetti();
+                saveState();
+                updateHUD();
+                openDinoCollection();
+                showToast(`¡Desbloqueaste a ${dino.name}! 🦖`);
+                if (currentScreen === 'home') renderHome();
+            } else {
+                playSound('wrong');
+                showToast(`Te faltan ${dino.cost - state.coins} Dino-Coins. ¡Sigue jugando!`);
+            }
+        }
+
+        function openStudyGuide() {
+            playSound('click');
+            document.getElementById('study-modal').classList.remove('hidden');
+        }
+
+        function closeStudyGuide() {
+            playSound('click');
+            document.getElementById('study-modal').classList.add('hidden');
+        }
+
+        /* =========================================================================
+           5. PANTALLA DE INICIO (MAPA DE MUNDOS ESTILO ROBLOX OBBY)
+           ========================================================================= */
+        let currentScreen = 'home';
+
+        function goHome() {
+            playSound('click');
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            currentScreen = 'home';
+            document.getElementById('home-btn').classList.add('hidden');
+            renderHome();
+        }
+
+        function renderHome() {
+            const container = document.getElementById('game-container');
+            const activeDinoObj = DINOS.find(d => d.id === state.activeDino) || DINOS[0];
+            const done = (id) => state.completedWorlds.includes(id);
+
+            container.innerHTML = `
+                <div class="w-full space-y-4 pop-in">
+                    <!-- Banner de Bienvenida -->
+                    <div class="blox-card rounded-3xl p-4 sm:p-6 flex flex-col sm:flex-row items-center gap-4 bg-gradient-to-r from-sky-50 to-emerald-50">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 animate-dino bg-white rounded-2xl p-2 border-4 border-slate-800 shadow-md">
+                            ${activeDinoObj.svg}
+                        </div>
+                        <div class="text-center sm:text-left flex-1">
+                            <div class="inline-block bg-yellow-300 text-yellow-950 font-bold text-xs px-3 py-1 rounded-full border-2 border-yellow-500 mb-1">
+                                🇨🇴 ¡ENTRENAMIENTO PARA EL EXAMEN DE SOCIALES!
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">¡Hola, Alejandro!</h2>
+                            <p class="text-slate-600 text-sm sm:text-base mt-1">
+                                Supera los 4 Mundos Dino-Blox para dominar las preguntas de tu profesora y ganar <strong>Dino-Coins</strong>.
+                            </p>
+                            <div class="mt-3 flex flex-wrap justify-center sm:justify-start gap-2">
+                                <button onclick="openStudyGuide()" class="blox-btn blox-blue px-4 py-2 rounded-xl text-sm font-bold">
+                                    📖 Repasar Antes de Jugar
+                                </button>
+                                <button onclick="startFinalExam()" class="blox-btn blox-yellow px-4 py-2 rounded-xl text-sm font-bold">
+                                    🏆 Simulacro de Examen (Todo Mezclado)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cuadrícula de 4 Mundos (Adaptados a los 4 formatos de la profesora) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Mundo 1 -->
+                        <button onclick="startWorld1()" class="blox-card rounded-3xl p-5 text-left hover:scale-[1.02] transition flex items-start gap-4 bg-white group">
+                            <div class="w-16 h-16 rounded-2xl bg-green-500 border-4 border-green-700 text-white flex items-center justify-center text-3xl shrink-0 shadow-md">
+                                🦖
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-green-700 bg-green-100 px-2 py-0.5 rounded-lg">Mundo 1</span>
+                                    ${done('w1') ? '<span class="text-lg" title="Completado">⭐</span>' : ''}
+                                </div>
+                                <h3 class="text-xl font-bold text-slate-900 mt-1">El Puente A, B, C</h3>
+                                <p class="text-sm text-slate-600 mt-0.5">Preguntas de <strong>Selección Múltiple</strong> (A, B o C) sobre fiestas, deberes y héroes.</p>
+                                <div class="mt-2 text-xs font-bold text-green-600">+10 Coins por acierto →</div>
+                            </div>
+                        </button>
+
+                        <!-- Mundo 2 -->
+                        <button onclick="startWorld2()" class="blox-card rounded-3xl p-5 text-left hover:scale-[1.02] transition flex items-start gap-4 bg-white group">
+                            <div class="w-16 h-16 rounded-2xl bg-blue-500 border-4 border-blue-700 text-white flex items-center justify-center text-3xl shrink-0 shadow-md">
+                                🧱
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-100 px-2 py-0.5 rounded-lg">Mundo 2</span>
+                                    ${done('w2') ? '<span class="text-lg" title="Completado">⭐</span>' : ''}
+                                </div>
+                                <h3 class="text-xl font-bold text-slate-900 mt-1">Bloques del Recuadro</h3>
+                                <p class="text-sm text-slate-600 mt-0.5"><strong>Completa las oraciones</strong> tocando las palabras del recuadro.</p>
+                                <div class="mt-2 text-xs font-bold text-blue-600">+15 Coins por reto →</div>
+                            </div>
+                        </button>
+
+                        <!-- Mundo 3 -->
+                        <button onclick="startWorld3()" class="blox-card rounded-3xl p-5 text-left hover:scale-[1.02] transition flex items-start gap-4 bg-white group">
+                            <div class="w-16 h-16 rounded-2xl bg-purple-500 border-4 border-purple-700 text-white flex items-center justify-center text-3xl shrink-0 shadow-md">
+                                🔗
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-100 px-2 py-0.5 rounded-lg">Mundo 3</span>
+                                    ${done('w3') ? '<span class="text-lg" title="Completado">⭐</span>' : ''}
+                                </div>
+                                <h3 class="text-xl font-bold text-slate-900 mt-1">Conexión Jurásica</h3>
+                                <p class="text-sm text-slate-600 mt-0.5"><strong>Une cada descripción</strong> de la izquierda con su nombre a la derecha.</p>
+                                <div class="mt-2 text-xs font-bold text-purple-600">+20 Coins por nivel →</div>
+                            </div>
+                        </button>
+
+                        <!-- Mundo 4 -->
+                        <button onclick="startWorld4()" class="blox-card rounded-3xl p-5 text-left hover:scale-[1.02] transition flex items-start gap-4 bg-white group">
+                            <div class="w-16 h-16 rounded-2xl bg-orange-500 border-4 border-orange-700 text-white flex items-center justify-center text-3xl shrink-0 shadow-md">
+                                🚒
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-orange-700 bg-orange-100 px-2 py-0.5 rounded-lg">Mundo 4</span>
+                                    ${done('w4') ? '<span class="text-lg" title="Completado">⭐</span>' : ''}
+                                </div>
+                                <h3 class="text-xl font-bold text-slate-900 mt-1">Colores y Héroes</h3>
+                                <p class="text-sm text-slate-600 mt-0.5">Reconoce los <strong>colores de uniformes</strong> y elige cómo cumplir tus deberes.</p>
+                                <div class="mt-2 text-xs font-bold text-orange-600">+10 Coins por acierto →</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =========================================================================
+           6. MUNDO 1: SELECCIÓN MÚLTIPLE (A, B, C)
+           ========================================================================= */
+        let w1Questions = [];
+        let w1Index = 0;
+        let w1Score = 0;
+        let w1Locked = false;
+
+        function shuffle(arr) {
+            return [...arr].sort(() => Math.random() - 0.5);
+        }
+
+        function startWorld1() {
+            playSound('click');
+            currentScreen = 'w1';
+            document.getElementById('home-btn').classList.remove('hidden');
+            w1Questions = shuffle(MULTIPLE_CHOICE_QUESTIONS).slice(0, 7);
+            w1Index = 0;
+            w1Score = 0;
+            w1Locked = false;
+            renderWorld1();
+        }
+
+        function renderWorld1() {
+            const container = document.getElementById('game-container');
+            const item = w1Questions[w1Index];
+            const progress = ((w1Index) / w1Questions.length) * 100;
+
+            container.innerHTML = `
+                <div class="w-full blox-card rounded-3xl p-5 sm:p-7 pop-in">
+                    <!-- Barra de progreso estilo Obby -->
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-green-700 bg-green-100 px-3 py-1 rounded-xl text-sm">🦖 Mundo 1: Selección A, B, C</span>
+                        <span class="font-bold text-slate-600 text-sm">Pregunta ${w1Index + 1} de ${w1Questions.length}</span>
+                    </div>
+                    <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden border-2 border-slate-400 mb-5">
+                        <div class="h-full bg-green-500 transition-all duration-300" style="width: ${progress}%"></div>
+                    </div>
+
+                    <!-- Pregunta + Botón Escuchar -->
+                    <div class="bg-sky-50 border-3 border-sky-300 rounded-2xl p-4 sm:p-5 mb-5 flex items-start justify-between gap-3">
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug">${item.q}</h2>
+                        <button onclick="speakText('${item.q.replace(/'/g, "\\'")}')" class="blox-btn blox-blue px-3 py-2 rounded-xl text-lg shrink-0" title="Escuchar pregunta">
+                            🗣️
+                        </button>
+                    </div>
+
+                    <!-- Opciones A, B, C -->
+                    <div class="space-y-3" id="w1-options">
+                        ${item.options.map((opt, idx) => `
+                            <button id="w1-opt-${idx}" onclick="answerWorld1(${idx})" class="blox-btn blox-white w-full text-left p-4 rounded-2xl text-lg sm:text-xl font-semibold flex items-center justify-between hover:bg-sky-50">
+                                <span>${opt}</span>
+                                <span class="text-2xl opacity-0" id="w1-icon-${idx}"></span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Feedback -->
+                    <div id="w1-feedback" class="hidden mt-5 p-4 rounded-2xl border-3 font-semibold text-base sm:text-lg"></div>
+
+                    <!-- Botón Siguiente -->
+                    <div id="w1-next-wrap" class="hidden mt-4 text-center">
+                        <button onclick="nextWorld1()" class="blox-btn blox-green px-8 py-3 rounded-2xl text-xl font-bold">
+                            ${w1Index + 1 < w1Questions.length ? 'Siguiente Bloque ➡️' : '¡Ver Recompensa! 🏆'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerWorld1(selectedIdx) {
+            if (w1Locked) return;
+            w1Locked = true;
+            const item = w1Questions[w1Index];
+            const feedbackBox = document.getElementById('w1-feedback');
+            const selectedBtn = document.getElementById(`w1-opt-${selectedIdx}`);
+            const correctBtn = document.getElementById(`w1-opt-${item.correct}`);
+
+            if (selectedIdx === item.correct) {
+                w1Score++;
+                addCoins(10);
+                playSound('correct');
+                selectedBtn.classList.remove('blox-white');
+                selectedBtn.classList.add('blox-green');
+                document.getElementById(`w1-icon-${selectedIdx}`).textContent = '✅';
+                document.getElementById(`w1-icon-${selectedIdx}`).classList.remove('opacity-0');
+                feedbackBox.className = "mt-5 p-4 rounded-2xl border-4 border-green-500 bg-green-50 text-green-900 font-semibold text-base sm:text-lg pop-in";
+                feedbackBox.innerHTML = `🎉 ${item.feedback} <span class="font-bold text-yellow-600">(+10 Coins)</span>`;
+            } else {
+                playSound('wrong');
+                selectedBtn.classList.remove('blox-white');
+                selectedBtn.classList.add('blox-red', 'animate-shake');
+                document.getElementById(`w1-icon-${selectedIdx}`).textContent = '❌';
+                document.getElementById(`w1-icon-${selectedIdx}`).classList.remove('opacity-0');
+
+                correctBtn.classList.remove('blox-white');
+                correctBtn.classList.add('blox-green');
+                document.getElementById(`w1-icon-${item.correct}`).textContent = '✅';
+                document.getElementById(`w1-icon-${item.correct}`).classList.remove('opacity-0');
+
+                feedbackBox.className = "mt-5 p-4 rounded-2xl border-4 border-orange-400 bg-orange-50 text-orange-950 font-semibold text-base sm:text-lg pop-in";
+                feedbackBox.innerHTML = `🦖 ¡Casi! Recuerda: ${item.feedback}`;
+            }
+
+            document.getElementById('w1-next-wrap').classList.remove('hidden');
+        }
+
+        function nextWorld1() {
+            playSound('click');
+            w1Index++;
+            w1Locked = false;
+            if (w1Index < w1Questions.length) {
+                renderWorld1();
+            } else {
+                completeWorld('w1', w1Score, w1Questions.length, "Mundo 1: Selección A, B, C");
+            }
+        }
+
+        /* =========================================================================
+           7. MUNDO 2: COMPLETA LAS ORACIONES CON EL RECUADRO (Punto 2 de la Profe)
+           ========================================================================= */
+        let w2SetIndex = 0;
+        let w2ActiveSlot = 0;
+        let w2Answers = [];
+        let w2Checked = false;
+        let w2TotalCorrect = 0;
+
+        function startWorld2() {
+            playSound('click');
+            currentScreen = 'w2';
+            document.getElementById('home-btn').classList.remove('hidden');
+            w2SetIndex = 0;
+            w2TotalCorrect = 0;
+            initWorld2Set();
+        }
+
+        function initWorld2Set() {
+            const set = FILL_BLANK_SETS[w2SetIndex];
+            set.shuffledBank = shuffle(set.wordBank);
+            w2Answers = new Array(set.sentences.length).fill(null);
+            w2ActiveSlot = 0;
+            w2Checked = false;
+            renderWorld2();
+        }
+
+        function renderWorld2() {
+            const container = document.getElementById('game-container');
+            const set = FILL_BLANK_SETS[w2SetIndex];
+            const shuffledBank = set.shuffledBank || (set.shuffledBank = shuffle(set.wordBank));
+
+            container.innerHTML = `
+                <div class="w-full blox-card rounded-3xl p-5 sm:p-7 pop-in">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="font-bold text-blue-700 bg-blue-100 px-3 py-1 rounded-xl text-sm">🧱 Mundo 2: Completa las Oraciones</span>
+                        <span class="font-bold text-slate-600 text-sm">${set.title} (${w2SetIndex + 1}/${FILL_BLANK_SETS.length})</span>
+                    </div>
+
+                    <p class="text-slate-600 text-sm sm:text-base mb-4 bg-yellow-50 border-2 border-yellow-300 p-3 rounded-xl">
+                        👉 <strong>Instrucción (igual al examen):</strong> Toca un espacio vacío y luego toca la palabra correcta del <strong>recuadro</strong>.
+                    </p>
+
+                    <!-- EL RECUADRO DE PALABRAS -->
+                    <div class="bg-slate-100 border-4 border-slate-700 rounded-2xl p-4 mb-5">
+                        <div class="text-xs font-bold uppercase text-slate-500 mb-2 text-center">📦 Recuadro de Palabras</div>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            ${shuffledBank.map(word => {
+                                const used = w2Answers.includes(word);
+                                return `
+                                    <button onclick="pickWordForBlank('${word.replace(/'/g, "\\'")}')" ${used || w2Checked ? 'disabled' : ''} 
+                                        class="blox-btn ${used ? 'bg-slate-300 border-slate-400 text-slate-500 opacity-50 shadow-none' : 'blox-yellow'} px-4 py-2.5 rounded-xl text-base sm:text-lg font-bold">
+                                        ${word}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- ORACIONES CON ESPACIOS EN BLANCO -->
+                    <div class="space-y-4 mb-6">
+                        ${set.sentences.map((s, idx) => {
+                            const val = w2Answers[idx];
+                            let slotClass = "blank-slot";
+                            if (!w2Checked && w2ActiveSlot === idx) slotClass += " active-slot";
+                            if (w2Checked) {
+                                slotClass += (val === s.answer) ? " filled-correct" : " filled-wrong";
+                            }
+                            return `
+                                <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 text-lg sm:text-xl leading-relaxed flex items-start gap-2">
+                                    <span class="font-bold text-blue-600">${String.fromCharCode(97 + idx)}.</span>
+                                    <div class="flex-1">
+                                        ${s.before}
+                                        <span onclick="selectBlankSlot(${idx})" class="${slotClass}">
+                                            ${val ? val : '___?___'}
+                                        </span>
+                                        ${s.after}
+                                        ${w2Checked && val !== s.answer ? `<div class="text-sm text-green-700 font-bold mt-1">✅ Respuesta correcta: ${s.answer}</div>` : ''}
+                                    </div>
+                                    <button onclick="speakText('${(s.before + ' espacio en blanco ' + s.after).replace(/'/g, "\\'")}')" class="text-xl px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200" title="Escuchar oración">🗣️</button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Botones de acción -->
+                    <div class="flex flex-wrap justify-center gap-3">
+                        ${!w2Checked ? `
+                            <button onclick="clearWorld2()" class="blox-btn blox-white px-5 py-3 rounded-2xl font-bold">🔄 Limpiar</button>
+                            <button onclick="checkWorld2()" class="blox-btn blox-green px-8 py-3 rounded-2xl text-xl font-bold">✅ ¡Comprobar!</button>
+                        ` : `
+                            <button onclick="nextWorld2()" class="blox-btn blox-blue px-8 py-3 rounded-2xl text-xl font-bold">
+                                ${w2SetIndex + 1 < FILL_BLANK_SETS.length ? 'Siguiente Reto ➡️' : '¡Terminar Mundo 2! 🏆'}
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectBlankSlot(idx) {
+            if (w2Checked) return;
+            playSound('click');
+            if (w2Answers[idx] !== null) {
+                // Si ya tenía una palabra, la devolvemos al recuadro
+                w2Answers[idx] = null;
+            }
+            w2ActiveSlot = idx;
+            renderWorld2();
+        }
+
+        function pickWordForBlank(word) {
+            if (w2Checked) return;
+            playSound('click');
+            // Buscar el slot activo o el primero vacío
+            let target = w2ActiveSlot;
+            if (w2Answers[target] !== null) {
+                target = w2Answers.findIndex(a => a === null);
+            }
+            if (target === -1) return;
+            w2Answers[target] = word;
+            // Mover el foco al siguiente espacio vacío
+            const nextEmpty = w2Answers.findIndex(a => a === null);
+            w2ActiveSlot = nextEmpty !== -1 ? nextEmpty : target;
+            renderWorld2();
+        }
+
+        function clearWorld2() {
+            playSound('click');
+            const set = FILL_BLANK_SETS[w2SetIndex];
+            w2Answers = new Array(set.sentences.length).fill(null);
+            w2ActiveSlot = 0;
+            renderWorld2();
+        }
+
+        function checkWorld2() {
+            if (w2Answers.includes(null)) {
+                playSound('wrong');
+                showToast("¡Primero llena todos los espacios vacíos! 🧱");
+                return;
+            }
+            w2Checked = true;
+            const set = FILL_BLANK_SETS[w2SetIndex];
+            let correctCount = 0;
+            set.sentences.forEach((s, i) => {
+                if (w2Answers[i] === s.answer) correctCount++;
+            });
+            w2TotalCorrect += correctCount;
+
+            if (correctCount === set.sentences.length) {
+                playSound('correct');
+                addCoins(15);
+                showToast("¡PERFECTO! Todas correctas (+15 Coins) 🎉");
+            } else {
+                playSound('wrong');
+                if (correctCount > 0) addCoins(correctCount * 5);
+                showToast(`¡Acertaste ${correctCount} de ${set.sentences.length}! Mira las correcciones en verde.`);
+            }
+            renderWorld2();
+        }
+
+        function nextWorld2() {
+            playSound('click');
+            w2SetIndex++;
+            if (w2SetIndex < FILL_BLANK_SETS.length) {
+                initWorld2Set();
+            } else {
+                completeWorld('w2', w2TotalCorrect, FILL_BLANK_SETS.length * 3, "Mundo 2: Completa las Oraciones");
+            }
+        }
+
+        /* =========================================================================
+           8. MUNDO 3: UNE CADA DESCRIPCIÓN CON SU NOMBRE (Punto 3 de la Profe)
+           ========================================================================= */
+        let w3SetIndex = 0;
+        let w3LeftSelected = null;
+        let w3MatchedIds = [];
+        let w3RightOrder = [];
+        let w3Mistakes = 0;
+
+        function startWorld3() {
+            playSound('click');
+            currentScreen = 'w3';
+            document.getElementById('home-btn').classList.remove('hidden');
+            w3SetIndex = 0;
+            w3Mistakes = 0;
+            initWorld3Set();
+        }
+
+        function initWorld3Set() {
+            const set = MATCHING_SETS[w3SetIndex];
+            w3LeftSelected = null;
+            w3MatchedIds = [];
+            w3RightOrder = shuffle(set.pairs);
+            renderWorld3();
+        }
+
+        function renderWorld3() {
+            const container = document.getElementById('game-container');
+            const set = MATCHING_SETS[w3SetIndex];
+            const allDone = w3MatchedIds.length === set.pairs.length;
+
+            // Colores de parejas conectadas
+            const pairBadges = ['bg-emerald-100 border-emerald-500 text-emerald-900', 'bg-sky-100 border-sky-500 text-sky-900', 'bg-amber-100 border-amber-500 text-amber-900', 'bg-pink-100 border-pink-500 text-pink-900'];
+
+            container.innerHTML = `
+                <div class="w-full blox-card rounded-3xl p-5 sm:p-7 pop-in">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="font-bold text-purple-700 bg-purple-100 px-3 py-1 rounded-xl text-sm">🔗 Mundo 3: Une las Parejas</span>
+                        <span class="font-bold text-slate-600 text-sm">${set.title}</span>
+                    </div>
+
+                    <p class="text-slate-600 text-sm sm:text-base mb-5 bg-purple-50 border-2 border-purple-300 p-3 rounded-xl">
+                        👉 <strong>Instrucción (igual al examen):</strong> Primero toca una <strong>descripción</strong> de la izquierda, y luego toca su <strong>nombre</strong> a la derecha para unirlos.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <!-- Columna Izquierda: Descripciones -->
+                        <div class="space-y-3">
+                            <div class="text-xs font-bold uppercase text-slate-500 text-center">1️⃣ Descripción</div>
+                            ${set.pairs.map((p, idx) => {
+                                const matchedIdx = w3MatchedIds.indexOf(p.id);
+                                const isMatched = matchedIdx !== -1;
+                                const isSelected = w3LeftSelected === p.id;
+                                return `
+                                    <button onclick="selectLeftMatch('${p.id}')" ${isMatched ? 'disabled' : ''}
+                                        class="w-full text-left p-3.5 rounded-2xl border-4 font-semibold text-sm sm:text-base transition flex items-center justify-between gap-2 ${
+                                            isMatched ? pairBadges[matchedIdx % 4] :
+                                            isSelected ? 'bg-yellow-100 border-yellow-500 scale-[1.02] shadow-md' :
+                                            'bg-white border-slate-300 hover:border-purple-400'
+                                        }">
+                                        <span>${p.left}</span>
+                                        <span class="text-lg shrink-0">${isMatched ? '✅' : isSelected ? '👉' : '⚪'}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Columna Derecha: Nombres -->
+                        <div class="space-y-3">
+                            <div class="text-xs font-bold uppercase text-slate-500 text-center">2️⃣ Nombre</div>
+                            ${w3RightOrder.map(p => {
+                                const matchedIdx = w3MatchedIds.indexOf(p.id);
+                                const isMatched = matchedIdx !== -1;
+                                return `
+                                    <button id="right-match-${p.id}" onclick="selectRightMatch('${p.id}')" ${isMatched ? 'disabled' : ''}
+                                        class="w-full text-center p-4 rounded-2xl border-4 font-bold text-base sm:text-lg transition flex items-center justify-center gap-2 ${
+                                            isMatched ? pairBadges[matchedIdx % 4] :
+                                            w3LeftSelected ? 'bg-purple-50 border-purple-400 hover:bg-purple-100 cursor-pointer' :
+                                            'bg-slate-50 border-slate-300 text-slate-600'
+                                        }">
+                                        <span>${isMatched ? '🔗 ' : ''}${p.right}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    ${allDone ? `
+                        <div class="text-center pop-in">
+                            <div class="text-green-700 font-bold text-lg mb-3">🎉 ¡Uniste todas las parejas correctamente!</div>
+                            <button onclick="nextWorld3()" class="blox-btn blox-green px-8 py-3 rounded-2xl text-xl font-bold">
+                                ${w3SetIndex + 1 < MATCHING_SETS.length ? 'Siguiente Nivel ➡️' : '¡Terminar Mundo 3! 🏆'}
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function selectLeftMatch(id) {
+            playSound('click');
+            w3LeftSelected = id;
+            const pair = MATCHING_SETS[w3SetIndex].pairs.find(p => p.id === id);
+            if (pair) speakText(pair.left);
+            renderWorld3();
+        }
+
+        function selectRightMatch(rightId) {
+            if (!w3LeftSelected) {
+                showToast("¡Primero toca una descripción de la izquierda! 👈");
+                playSound('wrong');
+                return;
+            }
+            if (w3LeftSelected === rightId) {
+                w3MatchedIds.push(rightId);
+                w3LeftSelected = null;
+                playSound('correct');
+                addCoins(5);
+                if (w3MatchedIds.length === MATCHING_SETS[w3SetIndex].pairs.length) {
+                    addCoins(10);
+                    launchConfetti();
+                }
+                renderWorld3();
+            } else {
+                w3Mistakes++;
+                playSound('wrong');
+                const btn = document.getElementById(`right-match-${rightId}`);
+                if (btn) btn.classList.add('animate-shake', 'border-red-500', 'bg-red-50');
+                showToast("¡Esa no es su pareja! Intenta con otra 🦖");
+                setTimeout(() => {
+                    if (btn) btn.classList.remove('animate-shake', 'border-red-500', 'bg-red-50');
+                }, 450);
+            }
+        }
+
+        function nextWorld3() {
+            playSound('click');
+            w3SetIndex++;
+            if (w3SetIndex < MATCHING_SETS.length) {
+                initWorld3Set();
+            } else {
+                const totalPairs = MATCHING_SETS.reduce((acc, s) => acc + s.pairs.length, 0);
+                const score = Math.max(1, totalPairs - w3Mistakes);
+                completeWorld('w3', score, totalPairs, "Mundo 3: Conexión Jurásica");
+            }
+        }
+
+        /* =========================================================================
+           9. MUNDO 4: COLORES Y HÉROES EN ACCIÓN (Puntos 4 y 5 de la Profe)
+           ========================================================================= */
+        let w4Questions = [];
+        let w4Index = 0;
+        let w4Score = 0;
+        let w4Locked = false;
+
+        function startWorld4() {
+            playSound('click');
+            currentScreen = 'w4';
+            document.getElementById('home-btn').classList.remove('hidden');
+            w4Questions = shuffle(ACTION_COLOR_QUESTIONS).map(q => ({
+                ...q,
+                options: shuffle(q.options)
+            }));
+            w4Index = 0;
+            w4Score = 0;
+            w4Locked = false;
+            renderWorld4();
+        }
+
+        function renderWorld4() {
+            const container = document.getElementById('game-container');
+            const item = w4Questions[w4Index];
+            const progress = (w4Index / w4Questions.length) * 100;
+
+            container.innerHTML = `
+                <div class="w-full blox-card rounded-3xl p-5 sm:p-7 pop-in">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-orange-700 bg-orange-100 px-3 py-1 rounded-xl text-sm">🚒 Mundo 4: Colores y Héroes</span>
+                        <span class="font-bold text-slate-600 text-sm">Misión ${w4Index + 1} de ${w4Questions.length}</span>
+                    </div>
+                    <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden border-2 border-slate-400 mb-5">
+                        <div class="h-full bg-orange-500 transition-all duration-300" style="width: ${progress}%"></div>
+                    </div>
+
+                    <div class="bg-orange-50 border-3 border-orange-300 rounded-2xl p-4 sm:p-5 mb-5 text-center">
+                        <div class="text-5xl mb-2">${item.visual}</div>
+                        <div class="flex items-center justify-center gap-3">
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">${item.q}</h2>
+                            <button onclick="speakText('${item.q.replace(/'/g, "\\'")}')" class="blox-btn blox-blue px-3 py-2 rounded-xl text-lg shrink-0">🗣️</button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${item.options.map((opt, idx) => `
+                            <button id="w4-opt-${idx}" onclick="answerWorld4(${idx})" class="blox-btn w-full p-4 rounded-2xl text-lg sm:text-xl font-bold shadow-md transition ${opt.colorClass}">
+                                ${opt.label}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="w4-feedback" class="hidden mt-5 p-4 rounded-2xl border-4 font-semibold text-base sm:text-lg"></div>
+
+                    <div id="w4-next-wrap" class="hidden mt-4 text-center">
+                        <button onclick="nextWorld4()" class="blox-btn blox-green px-8 py-3 rounded-2xl text-xl font-bold">
+                            ${w4Index + 1 < w4Questions.length ? 'Siguiente Misión ➡️' : '¡Ver Recompensa! 🏆'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerWorld4(idx) {
+            if (w4Locked) return;
+            w4Locked = true;
+            const item = w4Questions[w4Index];
+            const chosen = item.options[idx];
+            const correctIdx = item.options.findIndex(o => o.correct);
+            const chosenBtn = document.getElementById(`w4-opt-${idx}`);
+            const correctBtn = document.getElementById(`w4-opt-${correctIdx}`);
+            const feedbackBox = document.getElementById('w4-feedback');
+
+            if (chosen.correct) {
+                w4Score++;
+                addCoins(10);
+                playSound('correct');
+                if (item.type === 'action' && chosenBtn) {
+                    chosenBtn.classList.remove('blox-white', 'hover:bg-orange-50');
+                    chosenBtn.classList.add('blox-green');
+                } else if (chosenBtn) {
+                    chosenBtn.classList.add('ring-4', 'ring-green-400');
+                }
+                feedbackBox.className = "mt-5 p-4 rounded-2xl border-4 border-green-500 bg-green-50 text-green-900 font-semibold text-base sm:text-lg pop-in";
+                feedbackBox.innerHTML = `🌟 ${item.feedback} <span class="text-yellow-600 font-bold">(+10 Coins)</span>`;
+            } else {
+                playSound('wrong');
+                if (chosenBtn) {
+                    if (item.type === 'action') {
+                        chosenBtn.classList.remove('blox-white', 'hover:bg-orange-50');
+                        chosenBtn.classList.add('blox-red');
+                    }
+                    chosenBtn.classList.add('animate-shake', 'opacity-70');
+                }
+                if (correctBtn) {
+                    if (item.type === 'action') {
+                        correctBtn.classList.remove('blox-white', 'hover:bg-orange-50');
+                        correctBtn.classList.add('blox-green');
+                    } else {
+                        correctBtn.classList.add('ring-4', 'ring-green-400');
+                    }
+                }
+                feedbackBox.className = "mt-5 p-4 rounded-2xl border-4 border-orange-400 bg-orange-50 text-orange-950 font-semibold text-base sm:text-lg pop-in";
+                feedbackBox.innerHTML = `🦖 ¡Buen intento! Recuerda: ${item.feedback}`;
+            }
+
+            document.getElementById('w4-next-wrap').classList.remove('hidden');
+        }
+
+        function nextWorld4() {
+            playSound('click');
+            w4Index++;
+            w4Locked = false;
+            if (w4Index < w4Questions.length) {
+                renderWorld4();
+            } else {
+                completeWorld('w4', w4Score, w4Questions.length, "Mundo 4: Colores y Héroes");
+            }
+        }
+
+        /* =========================================================================
+           10. MODO "SIMULACRO DE EXAMEN" (JEFE FINAL MEZCLADO)
+           ========================================================================= */
+        let examSteps = [];
+        let examIndex = 0;
+        let examScore = 0;
+        let examLocked = false;
+
+        function startFinalExam() {
+            playSound('click');
+            currentScreen = 'exam';
+            document.getElementById('home-btn').classList.remove('hidden');
+            // Construimos un simulacro de 8 preguntas combinando selección múltiple y colores/deberes
+            const part1 = shuffle(MULTIPLE_CHOICE_QUESTIONS).slice(0, 5).map(q => ({ kind: 'mc', data: q }));
+            const part2 = shuffle(ACTION_COLOR_QUESTIONS).slice(0, 3).map(q => ({
+                kind: 'ac',
+                data: { ...q, options: shuffle(q.options) }
+            }));
+            examSteps = shuffle([...part1, ...part2]);
+            examIndex = 0;
+            examScore = 0;
+            examLocked = false;
+            renderExamStep();
+        }
+
+        function renderExamStep() {
+            const container = document.getElementById('game-container');
+            const step = examSteps[examIndex];
+            const progress = (examIndex / examSteps.length) * 100;
+
+            if (step.kind === 'mc') {
+                const item = step.data;
+                container.innerHTML = `
+                    <div class="w-full blox-card rounded-3xl p-5 sm:p-7 pop-in border-yellow-500">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-yellow-900 bg-yellow-300 px-3 py-1 rounded-xl text-sm">🏆 Simulacro de Examen</span>
+                            <span class="font-bold text-slate-600 text-sm">Punto ${examIndex + 1} de ${examSteps.length}</span>
+                        </div>
+                        <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden border-2 border-slate-400 mb-5">
+                            <div class="h-full bg-yellow-400 transition-all duration-300" style="width: ${progress}%"></div>
+                        </div>
+                        <div class="bg-slate-50 border-3 border-slate-300 rounded-2xl p-4 mb-5 flex items-start justify-between gap-3">
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">${item.q}</h2>
+                            <button onclick="speakText('${item.q.replace(/'/g, "\\'")}')" class="blox-btn blox-blue px-3 py-2 rounded-xl text-lg shrink-0">🗣️</button>
+                        </div>
+                        <div class="space-y-3">
+                            ${item.options.map((opt, idx) => `
+                                <button id="ex-opt-${idx}" onclick="answerExam(${idx === item.correct}, ${idx}, ${item.correct})" class="blox-btn blox-white w-full text-left p-4 rounded-2xl text-lg sm:text-xl font-semibold">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="ex-feedback" class="hidden mt-4 p-4 rounded-2xl border-4 font-semibold"></div>
+                        <div id="ex-next" class="hidden mt-4 text-center">
+                            <button onclick="nextExamStep()" class="blox-btn blox-green px-8 py-3 rounded-2xl text-xl font-bold">Siguiente ➡️</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const item = step.data;
+                const correctIdx = item.options.findIndex(o => o.correct);
+                container.innerHTML = `
+                    <div class="w-full blox-card rounded-3xl p-5 sm:p-7 pop-in border-yellow-500">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-yellow-900 bg-yellow-300 px-3 py-1 rounded-xl text-sm">🏆 Simulacro de Examen</span>
+                            <span class="font-bold text-slate-600 text-sm">Punto ${examIndex + 1} de ${examSteps.length}</span>
+                        </div>
+                        <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden border-2 border-slate-400 mb-5">
+                            <div class="h-full bg-yellow-400 transition-all duration-300" style="width: ${progress}%"></div>
+                        </div>
+                        <div class="bg-slate-50 border-3 border-slate-300 rounded-2xl p-4 mb-5 text-center">
+                            <div class="text-4xl mb-2">${item.visual}</div>
+                            <div class="flex items-center justify-center gap-3">
+                                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">${item.q}</h2>
+                                <button onclick="speakText('${item.q.replace(/'/g, "\\'")}')" class="blox-btn blox-blue px-3 py-2 rounded-xl text-lg shrink-0">🗣️</button>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            ${item.options.map((opt, idx) => `
+                                <button id="ex-opt-${idx}" onclick="answerExam(${opt.correct}, ${idx}, ${correctIdx})" class="blox-btn w-full p-4 rounded-2xl text-lg sm:text-xl font-bold ${opt.colorClass}">
+                                    ${opt.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="ex-feedback" class="hidden mt-4 p-4 rounded-2xl border-4 font-semibold"></div>
+                        <div id="ex-next" class="hidden mt-4 text-center">
+                            <button onclick="nextExamStep()" class="blox-btn blox-green px-8 py-3 rounded-2xl text-xl font-bold">Siguiente ➡️</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function answerExam(isCorrect, chosenIdx, correctIdx) {
+            if (examLocked) return;
+            examLocked = true;
+            const fb = document.getElementById('ex-feedback');
+            const step = examSteps[examIndex];
+
+            if (isCorrect) {
+                examScore++;
+                addCoins(15);
+                playSound('correct');
+                fb.className = "mt-4 p-4 rounded-2xl border-4 border-green-500 bg-green-50 text-green-900 font-semibold pop-in";
+                fb.innerHTML = `✅ ¡Excelente! ${step.data.feedback} (+15 Coins)`;
+            } else {
+                playSound('wrong');
+                const btn = document.getElementById(`ex-opt-${chosenIdx}`);
+                if (btn) btn.classList.add('animate-shake', 'opacity-60');
+                fb.className = "mt-4 p-4 rounded-2xl border-4 border-orange-400 bg-orange-50 text-orange-950 font-semibold pop-in";
+                fb.innerHTML = `🦖 ¡Sigue intentando! ${step.data.feedback}`;
+            }
+            document.getElementById('ex-next').classList.remove('hidden');
+        }
+
+        function nextExamStep() {
+            playSound('click');
+            examIndex++;
+            examLocked = false;
+            if (examIndex < examSteps.length) {
+                renderExamStep();
+            } else {
+                completeWorld('exam', examScore, examSteps.length, "Simulacro de Examen Completo");
+            }
+        }
+
+        /* =========================================================================
+           11. PANTALLA DE VICTORIA / RECOMPENSA FINAL
+           ========================================================================= */
+        function restartWorld(worldId) {
+            if (worldId === 'w1') startWorld1();
+            else if (worldId === 'w2') startWorld2();
+            else if (worldId === 'w3') startWorld3();
+            else if (worldId === 'w4') startWorld4();
+            else startFinalExam();
+        }
+
+        function getNextWorldInfo(worldId) {
+            const flow = {
+                w1: { id: 'w2', label: 'Continuar al Mundo 2 ➡️' },
+                w2: { id: 'w3', label: 'Continuar al Mundo 3 ➡️' },
+                w3: { id: 'w4', label: 'Continuar al Mundo 4 ➡️' },
+                w4: { id: 'exam', label: 'Ir al Simulacro Final 🏆' },
+                exam: { id: 'w1', label: 'Seguir Practicando (Mundo 1) ➡️' }
+            };
+            return flow[worldId] || { id: 'w1', label: 'Continuar Practicando ➡️' };
+        }
+
+        function continueNextWorld(worldId) {
+            const next = getNextWorldInfo(worldId);
+            restartWorld(next.id);
+        }
+
+        function completeWorld(worldId, score, total, title) {
+            if (!state.completedWorlds.includes(worldId)) {
+                state.completedWorlds.push(worldId);
+            }
+            // Nota estilo colegio colombiano (1.0 a 5.0)
+            const nota = Math.max(1.0, ((score / total) * 5)).toFixed(1);
+            const bonus = score === total ? 25 : 10;
+            addCoins(bonus);
+            playSound('win');
+            launchConfetti();
+            saveState();
+
+            const activeDinoObj = DINOS.find(d => d.id === state.activeDino) || DINOS[0];
+            const nextInfo = getNextWorldInfo(worldId);
+            const container = document.getElementById('game-container');
+
+            container.innerHTML = `
+                <div class="w-full max-w-xl blox-card rounded-3xl p-6 sm:p-8 text-center pop-in">
+                    <div class="text-5xl mb-2">🏆🎉🦖</div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">¡Misión Cumplida, Alejandro!</h2>
+                    <p class="text-slate-600 font-medium mt-1">${title}</p>
+
+                    <div class="w-28 h-28 mx-auto my-4 animate-dino bg-sky-100 rounded-3xl p-2 border-4 border-slate-800">
+                        ${activeDinoObj.svg}
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 my-5">
+                        <div class="bg-green-50 border-3 border-green-400 rounded-2xl p-3">
+                            <div class="text-xs font-bold uppercase text-green-700">Aciertos</div>
+                            <div class="text-3xl font-bold text-green-800">${score} / ${total}</div>
+                        </div>
+                        <div class="bg-yellow-50 border-3 border-yellow-400 rounded-2xl p-3">
+                            <div class="text-xs font-bold uppercase text-yellow-800">Tu Nota</div>
+                            <div class="text-3xl font-bold text-yellow-700">${nota} / 5.0</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-purple-100 border-2 border-purple-400 text-purple-900 font-bold rounded-2xl p-3 mb-5">
+                        🎁 Bono de Victoria: +${bonus} Dino-Coins
+                    </div>
+
+                    <!-- Botones principales para seguir practicando sin parar -->
+                    <div class="flex flex-col gap-3 mb-4">
+                        <button onclick="continueNextWorld('${worldId}')" class="blox-btn blox-green w-full px-6 py-3.5 rounded-2xl font-bold text-lg sm:text-xl">
+                            ${nextInfo.label}
+                        </button>
+                        <button onclick="restartWorld('${worldId}')" class="blox-btn blox-blue w-full px-6 py-3 rounded-2xl font-bold text-base sm:text-lg">
+                            🔄 Practicar este ejercicio otra vez
+                        </button>
+                    </div>
+
+                    <!-- Botones secundarios -->
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="openDinoCollection()" class="blox-btn blox-purple px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base">
+                            🦖 Tienda de Dinos
+                        </button>
+                        <button onclick="goHome()" class="blox-btn blox-yellow px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base">
+                            🏠 Volver al Mapa
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =========================================================================
+           12. INICIALIZACIÓN AL CARGAR LA VENTANA
+           ========================================================================= */
+        window.onload = function() {
+            loadState();
+            updateHUD();
+            renderHome();
+        };
+    </script>
+</body>
+</html>
